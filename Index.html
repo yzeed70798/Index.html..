@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وزارة العدل بدولة SM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg-dark: #030712; --accent-gold: #c5a059; --text-white: #ffffff; }
+        body { background-color: var(--bg-dark); color: var(--text-white); font-family: 'Cairo', sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .phone-container { width: 100%; max-width: 450px; background: #060d1a; border: 2px solid var(--accent-gold); border-radius: 30px; padding: 30px; text-align: center; }
+        .main-title { font-size: 35px; color: var(--accent-gold); font-weight: 900; margin-bottom: 20px; }
+        .stat-box { background: #0b1528; padding: 20px; border-radius: 20px; margin: 10px 0; border: 1px solid #1e293b; }
+        .stat-num { font-size: 40px; font-weight: 900; color: var(--accent-gold); }
+        .app-btn { width: 100%; padding: 25px; margin: 15px 0; font-size: 22px; border-radius: 20px; border: 2px solid var(--accent-gold); background: transparent; color: white; cursor: pointer; font-weight: 700; }
+        .app-btn:hover { background: var(--accent-gold); color: black; }
+        .phone-form-input { width: 100%; background-color: #0b1528; border: 1px solid #1e293b; padding: 18px; border-radius: 12px; color: white; margin-bottom: 15px; font-size: 18px; }
+        .mdt-submit-btn { width: 100%; background-color: var(--accent-gold); border: none; padding: 20px; border-radius: 12px; font-weight: 900; font-size: 20px; cursor: pointer; color: black; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <i class="fa-solid fa-scale-balanced" style="font-size: 80px; color: var(--accent-gold);"></i>
+    <h1 class="main-title">وزارة العدل بدولة SM</h1>
+
+    <div id="main-ui">
+        <div class="stat-box"><div>القضايا التي تم النظر عليها</div><div class="stat-num">121</div></div>
+        <div class="stat-box"><div>القضايا التي لم يتم النظر عليها</div><div class="stat-num" style="color: #ef4444;">206</div></div>
+        
+        <button class="app-btn" onclick="show('case-form')">رفع قضية</button>
+        <button class="app-btn" onclick="show('visit-form')">طلب زيارة محكمة</button>
+        <button class="app-btn" onclick="notifyApplication()">التقديم على الوزارة</button>
+    </div>
+
+    <div id="case-form" class="hidden">
+        <h2 style="color: var(--accent-gold);">رفع قضية</h2>
+        <input type="text" id="c1" class="phone-form-input" placeholder="اسم المدعي">
+        <input type="text" id="c2" class="phone-form-input" placeholder="اسم المدعي عليه">
+        <input type="text" id="c3" class="phone-form-input" placeholder="وصف القضية">
+        <button class="mdt-submit-btn" onclick="submitCase()">إرسال القضية</button>
+        <button class="app-btn" onclick="show('main-ui')">عودة</button>
+    </div>
+
+    <div id="visit-form" class="hidden">
+        <h2 style="color: var(--accent-gold);">طلب زيارة</h2>
+        <select id="v1" class="phone-form-input">
+            <option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option>
+        </select>
+        <input type="text" id="v2" class="phone-form-input" placeholder="حساب ديسكورد">
+        <input type="text" id="v3" class="phone-form-input" placeholder="حساب روبلوكس">
+        <button class="mdt-submit-btn" onclick="sendVisit()">إرسال طلب الزيارة</button>
+        <button class="app-btn" onclick="show('main-ui')">عودة</button>
+    </div>
+</div>
+
+<script>
+    const WEBHOOK_URL = 'https://discord.com/api/webhooks/1507880211683737603/4p2aYOFKJR63k0Nd7HdVQdfpt4paQBIQ7gW75A-TsOdTWT5pmdu4h2D-Yz7WOvS1s4hu';
+
+    function show(id) {
+        document.getElementById('main-ui').classList.add('hidden');
+        document.getElementById('case-form').classList.add('hidden');
+        document.getElementById('visit-form').classList.add('hidden');
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    async function sendToDiscord(title, dataFields, successMessage) {
+        let message = `**${title}**\n`;
+        for (const [key, value] of Object.entries(dataFields)) {
+            message += `**${key}:** ${value}\n`;
+        }
+        await fetch(WEBHOOK_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({content: message}) });
+        alert(successMessage);
+        location.reload();
+    }
+
+    function submitCase() {
+        sendToDiscord('⚖️ تم رفع قضية جديدة', {
+            "المدعي": document.getElementById('c1').value,
+            "المدعي عليه": document.getElementById('c2').value,
+            "وصف القضية": document.getElementById('c3').value
+        }, 'تم رفع القضية بنجاح!');
+    }
+
+    function sendVisit() {
+        sendToDiscord('📅 تم إرسال طلب زيارة', {
+            "اليوم": document.getElementById('v1').value,
+            "ديسكورد": document.getElementById('v2').value,
+            "روبلوكس": document.getElementById('v3').value
+        }, 'تم إرسال طلب الزيارة بنجاح!');
+    }
+
+    function notifyApplication() {
+        sendToDiscord('📩 طلب تقديم جديد', {"تنبيه": "يوجد شخص يريد التقديم على الوزارة"}, 'تم إرسال تنبيه للإدارة، جارٍ تحويلك...');
+        setTimeout(() => window.open('https://discord.gg/GD5nn7gTC', '_blank'), 1000);
+    }
+</script>
+</body>
+</html>
